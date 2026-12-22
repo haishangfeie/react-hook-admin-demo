@@ -1,12 +1,13 @@
 import {
   createContext,
-  type ReactNode,
   useState,
   useMemo,
   useEffect,
+  type PropsWithChildren,
 } from 'react';
+import { ConfigProvider, theme as antdTheme } from 'antd';
 
-const THEME_CONFIG = {
+export const THEME_CONFIG = {
   DEFAULT: 'DEFAULT',
   DARK: 'DARK',
 } as const;
@@ -25,7 +26,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 const STORAGE_KEY: string = 'app-theme';
 
 function getInitialTheme(): Theme {
-  if (typeof window === void 0) {
+  if (typeof window === 'undefined') {
     return THEME_CONFIG.DEFAULT;
   }
   try {
@@ -33,11 +34,13 @@ function getInitialTheme(): Theme {
     if ((Object.values(THEME_CONFIG) as (string | null)[]).includes(theme)) {
       return theme as Theme;
     }
-  } catch (error) {}
+  } catch (error) {
+    /* localStorage 不可用时降级为默认主题 */
+  }
   return THEME_CONFIG.DEFAULT;
 }
 
-export function AppTheme({ children }: { children: ReactNode }) {
+export function ThemeProvider({ children }: PropsWithChildren) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const themeContextValue = useMemo(() => {
     return {
@@ -45,6 +48,11 @@ export function AppTheme({ children }: { children: ReactNode }) {
       setTheme,
     };
   }, [theme]);
+  const algorithm =
+    theme === THEME_CONFIG.DARK
+      ? antdTheme.darkAlgorithm
+      : antdTheme.defaultAlgorithm;
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
@@ -52,7 +60,17 @@ export function AppTheme({ children }: { children: ReactNode }) {
       console.log('error', error);
     }
   }, [theme]);
-  return <ThemeContext value={themeContextValue}>{children}</ThemeContext>;
+  return (
+    <ThemeContext value={themeContextValue}>
+      <ConfigProvider
+        theme={{
+          algorithm,
+        }}
+      >
+        {children}
+      </ConfigProvider>
+    </ThemeContext>
+  );
 }
 
 export default ThemeContext;

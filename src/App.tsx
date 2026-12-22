@@ -1,23 +1,44 @@
 import './App.css';
-import { App as AntdApp, ConfigProvider, theme, Button } from 'antd';
-import ThemeContext, { AppTheme } from './themeContext';
-import {useContext} from 'react'
-function App() {
-  const theme = useContext(ThemeContext)
+import { App as AntdApp, Button } from 'antd';
+import ThemeContext, { ThemeProvider, THEME_CONFIG } from './themeContext';
+import { useContext } from 'react';
+
+function AppContent() {
+  const { theme: themeValue, setTheme } = useContext(ThemeContext);
+  const { message, notification, modal } = AntdApp.useApp();
   return (
-    <AppTheme>
-      <ConfigProvider
-        theme={{
-          algorithm: theme.defaultAlgorithm,
+    <>
+      <Button
+        onClick={() => {
+          if (themeValue === THEME_CONFIG.DARK) {
+            setTheme(THEME_CONFIG.DEFAULT);
+          } else if (themeValue === THEME_CONFIG.DEFAULT) {
+            setTheme(THEME_CONFIG.DARK);
+          }
         }}
       >
-        <AntdApp>
-          <div>
-            <Button type="primary">Submit</Button>
-          </div>
-        </AntdApp>
-      </ConfigProvider>
-    </AppTheme>
+        切换主题
+      </Button>
+      <Button
+        onClick={() => {
+          message.success('Good!');
+          notification.info({ title: 'Good' });
+          modal.warning({ title: 'Good' });
+        }}
+      >
+        测试
+      </Button>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AntdApp>
+        <AppContent />
+      </AntdApp>
+    </ThemeProvider>
   );
 }
 
