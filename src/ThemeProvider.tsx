@@ -38,7 +38,7 @@ export default function ThemeProvider({ children }: PropsWithChildren) {
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch (error) {
-      console.log('error', error);
+      console.log('保存主题失败', error);
     }
   }, [theme]);
   return (

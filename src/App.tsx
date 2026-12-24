@@ -1,9 +1,8 @@
 import './App.css';
 import { App as AntdApp, Button } from 'antd';
-import ThemeProvider from './ThemeProvider';
 import { useTheme } from './ThemeContext';
 
-function AppContent() {
+function App() {
   const { toggleTheme } = useTheme();
   const { message, notification, modal } = AntdApp.useApp();
   return (
@@ -19,16 +18,6 @@ function AppContent() {
         测试
       </Button>
     </>
-  );
-}
-
-function App() {
-  return (
-    <ThemeProvider>
-      <AntdApp>
-        <AppContent />
-      </AntdApp>
-    </ThemeProvider>
   );
 }
 
