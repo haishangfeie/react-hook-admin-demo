@@ -1,24 +1,14 @@
 import './App.css';
 import { App as AntdApp, Button } from 'antd';
-import ThemeContext, { ThemeProvider, THEME_CONFIG } from './themeContext';
-import { useContext } from 'react';
+import ThemeProvider from './ThemeProvider';
+import { useTheme } from './ThemeContext';
 
 function AppContent() {
-  const { theme: themeValue, setTheme } = useContext(ThemeContext);
+  const { toggleTheme } = useTheme();
   const { message, notification, modal } = AntdApp.useApp();
   return (
     <>
-      <Button
-        onClick={() => {
-          if (themeValue === THEME_CONFIG.DARK) {
-            setTheme(THEME_CONFIG.DEFAULT);
-          } else if (themeValue === THEME_CONFIG.DEFAULT) {
-            setTheme(THEME_CONFIG.DARK);
-          }
-        }}
-      >
-        切换主题
-      </Button>
+      <Button onClick={toggleTheme}>切换主题</Button>
       <Button
         onClick={() => {
           message.success('Good!');
